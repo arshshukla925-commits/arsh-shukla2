@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyHive — Find Your People</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2330;
+    --accent: #f0c132;
+    --accent2: #5b8fff;
+    --accent3: #ff6b6b;
+    --accent4: #4ecdc4;
+    --text: #e8eaf0;
+    --muted: #7a8099;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(240,193,50,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,193,50,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+  .bg-glow {
+    position: fixed; top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(91,143,255,0.08) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .bg-glow2 {
+    position: fixed; bottom: -200px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(240,193,50,0.06) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* LAYOUT */
+  .app { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* NAVBAR */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(16px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.5rem;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+  }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-size: 1.1rem;
+  }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; align-items: center; gap: 8px; }
+  .nav-btn {
+    padding: 8px 18px; border-radius: var(--radius-sm);
+    border: none; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .nav-btn.ghost { background: transparent; color: var(--muted); }
+  .nav-btn.ghost:hover { color: var(--text); background: var(--surface); }
+  .nav-btn.primary { background: var(--accent); color: #000; font-weight: 600; }
+  .nav-btn.primary:hover { background: #ffd04a; transform: translateY(-1px); }
+  .nav-user {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent4));
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 0.85rem; color: #fff;
+    cursor: pointer; flex-shrink: 0;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 40px 60px;
+    text-align: center;
+    max-width: 900px; margin: 0 auto;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(240,193,50,0.12); border: 1px solid rgba(240,193,50,0.25);
+    color: var(--accent); padding: 6px 14px; border-radius: 100px;
+    font-size: 0.82rem; font-weight: 500; margin-bottom: 24px;
+    letter-spacing: 0.5px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 800; line-height: 1.1;
+    margin-bottom: 18px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p {
+    font-size: 1.1rem; color: var(--muted);
+    max-width: 560px; margin: 0 auto 36px; line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 12px 28px; border-radius: var(--radius-sm);
+    border: none; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; font-weight: 600; transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #ffd04a; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(240,193,50,0.25); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--surface); border-color: var(--muted); }
+  .btn-accent { background: var(--accent2); color: #fff; }
+  .btn-accent:hover { background: #729fff; transform: translateY(-2px); }
+  .btn-danger { background: rgba(255,107,107,0.15); color: var(--accent3); border: 1px solid rgba(255,107,107,0.3); }
+  .btn-danger:hover { background: rgba(255,107,107,0.25); }
+  .btn-sm { padding: 7px 16px; font-size: 0.82rem; }
+
+  /* STATS */
+  .stats-bar {
+    display: flex; justify-content: center; gap: 48px;
+    padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    animation: fadeUp 0.7s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* MAIN CONTENT */
+  .main { display: flex; gap: 28px; padding: 32px 40px; max-width: 1400px; margin: 0 auto; width: 100%; }
+  
+  /* SIDEBAR */
+  .sidebar { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px; }
+  .sidebar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .sidebar-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.9rem;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin-bottom: 14px;
+  }
+
+  /* SEARCH */
+  .search-wrap { position: relative; }
+  .search-wrap input {
+    width: 100%; padding: 11px 14px 11px 38px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--accent2); }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.85rem; }
+
+  /* FILTER CHIPS */
+  .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 6px 14px; border-radius: 100px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); font-size: 0.8rem; cursor: pointer;
+    transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--accent2); color: var(--accent2); }
+  .chip.active { background: rgba(91,143,255,0.15); border-color: var(--accent2); color: var(--accent2); }
+  .chip.tag-math { --tc: #f0c132; }
+  .chip.tag-cs { --tc: #5b8fff; }
+  .chip.tag-science { --tc: #4ecdc4; }
+  .chip.tag-english { --tc: #ff6b6b; }
+  .chip.tag-history { --tc: #b06ff0; }
+  .chip.tag-bio { --tc: #6bf069; }
+
+  /* ACTIVE USER */
+  .active-users { display: flex; flex-direction: column; gap: 10px; }
+  .user-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .user-row .name { font-size: 0.88rem; flex: 1; }
+  .user-row .subject-tag {
+    font-size: 0.72rem; padding: 2px 8px; border-radius: 100px;
+    background: rgba(91,143,255,0.15); color: var(--accent2);
+  }
+  .online-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #4ecdc4; flex-shrink: 0;
+    box-shadow: 0 0 6px rgba(78,205,196,0.5);
+  }
+
+  /* CONTENT AREA */
+  .content { flex: 1; min-width: 0; }
+  
+  /* TOOLBAR */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 12px; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 1.3rem;
+  }
+  .count-badge {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); padding: 3px 10px; border-radius: 100px;
+    font-size: 0.78rem;
+  }
+  .view-toggle { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .view-btn { padding: 7px 12px; background: transparent; border: none; cursor: pointer; color: var(--muted); transition: all 0.2s; font-size: 0.9rem; }
+  .view-btn.active { background: var(--accent2); color: #fff; }
+
+  /* SORT */
+  .sort-select {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 12px; border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; cursor: pointer; outline: none;
+  }
+
+  /* GROUPS GRID */
+  .groups-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  .groups-grid.list-view { grid-template-columns: 1fr; }
+
+  /* GROUP CARD */
+  .group-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: all 0.25s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  .group-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--card-color, var(--accent2));
+    opacity: 0.8;
+  }
+  .group-card:hover {
+    border-color: var(--card-color, var(--accent2));
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+  .card-subject {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  .subject-emoji { font-size: 1.5rem; }
+  .card-tag {
+    padding: 3px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 600;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .meta-item { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--muted); }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .member-avatars { display: flex; }
+  .member-avatars .avatar { width: 26px; height: 26px; font-size: 0.65rem; margin-left: -8px; border: 2px solid var(--surface); }
+  .member-avatars .avatar:first-child { margin-left: 0; }
+  .member-count { font-size: 0.78rem; color: var(--muted); margin-left: 6px; }
+  .join-btn {
+    padding: 7px 18px; border-radius: var(--radius-sm); border: none;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 600;
+    transition: all 0.2s; background: var(--card-color, var(--accent2));
+    color: #000;
+  }
+  .join-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .join-btn.joined { background: rgba(78,205,196,0.15); color: var(--accent4); border: 1px solid rgba(78,205,196,0.3); }
+  .full-badge { padding: 6px 12px; background: rgba(255,107,107,0.1); color: var(--accent3); border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 600; }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; padding: 20px;
+    backdrop-filter: blur(4px);
+    opacity: 0; visibility: hidden;
+    transition: all 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; visibility: visible; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; width: 100%; max-width: 560px;
+    padding: 32px;
+    transform: translateY(20px) scale(0.97);
+    transition: all 0.3s;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .modal-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.3rem; }
+  .close-btn { background: var(--surface2); border: none; cursor: pointer; padding: 8px; border-radius: 8px; color: var(--muted); font-size: 1rem; transition: all 0.2s; }
+  .close-btn:hover { color: var(--text); background: var(--border); }
+
+  /* FORM */
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 7px; color: var(--muted); }
+  .form-input, .form-textarea, .form-select {
+    width: 100%; padding: 11px 14px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent2); }
+  .form-textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  .form-select { cursor: pointer; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .form-tag {
+    padding: 6px 14px; border-radius: 100px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); font-size: 0.8rem; cursor: pointer;
+    transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .form-tag.selected { background: rgba(91,143,255,0.2); border-color: var(--accent2); color: var(--accent2); }
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  /* GROUP DETAIL MODAL */
+  .detail-tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: var(--radius-sm); margin-bottom: 24px; }
+  .detail-tab { flex: 1; padding: 8px; text-align: center; border-radius: 7px; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: all 0.2s; color: var(--muted); border: none; background: transparent; font-family: 'DM Sans', sans-serif; }
+  .detail-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeUp 0.3s ease; }
+
+  /* CHAT */
+  .chat-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); height: 260px;
+    overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .chat-message { display: flex; gap: 10px; }
+  .chat-message .msg-avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 0.65rem; font-weight: 700; flex-shrink: 0; }
+  .chat-message .msg-body { flex: 1; }
+  .chat-message .msg-name { font-size: 0.75rem; font-weight: 600; margin-bottom: 3px; }
+  .chat-message .msg-text { font-size: 0.85rem; color: var(--muted); line-height: 1.5; background: var(--surface); padding: 8px 12px; border-radius: 0 10px 10px 10px; display: inline-block; }
+  .chat-message.mine { flex-direction: row-reverse; }
+  .chat-message.mine .msg-text { border-radius: 10px 0 10px 10px; background: rgba(91,143,255,0.15); color: var(--text); }
+  .chat-message.mine .msg-name { text-align: right; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input { flex: 1; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; outline: none; }
+  .chat-input:focus { border-color: var(--accent2); }
+  .chat-send { padding: 10px 18px; background: var(--accent2); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; font-size: 0.85rem; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .chat-send:hover { background: #729fff; }
+
+  /* MEMBERS LIST */
+  .members-list { display: flex; flex-direction: column; gap: 10px; }
+  .member-row { display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--surface2); border-radius: var(--radius-sm); }
+  .member-info { flex: 1; }
+  .member-name { font-size: 0.88rem; font-weight: 500; }
+  .member-role { font-size: 0.75rem; color: var(--muted); }
+  .role-badge { padding: 2px 8px; border-radius: 100px; font-size: 0.7rem; }
+  .role-host { background: rgba(240,193,50,0.15); color: var(--accent); }
+  .role-member { background: rgba(91,143,255,0.1); color: var(--accent2); }
+
+  /* SCHEDULE */
+  .schedule-list { display: flex; flex-direction: column; gap: 10px; }
+  .session-item { display: flex; gap: 14px; padding: 14px; background: var(--surface2); border-radius: var(--radius-sm); border-left: 3px solid var(--accent2); }
+  .session-date { text-align: center; min-width: 48px; }
+  .session-day { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; }
+  .session-mon { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+  .session-info { flex: 1; }
+  .session-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+  .session-time { font-size: 0.78rem; color: var(--muted); }
+
+  /* NOTIFICATION */
+  .notif {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    z-index: 999;
+    transform: translateX(120%);
+    transition: transform 0.4s cubic-bezier(.175,.885,.32,1.275);
+    max-width: 340px;
+  }
+  .notif.show { transform: translateX(0); }
+  .notif-icon { font-size: 1.2rem; }
+  .notif-text { font-size: 0.85rem; }
+  .notif-text strong { display: block; margin-bottom: 2px; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 60px 20px; }
+  .empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+  .empty-text { color: var(--muted); font-size: 0.95rem; }
+
+  /* PROGRESS BAR */
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--card-color, var(--accent2)); transition: width 0.5s ease; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* PROFILE AREA */
+  .profile-box {
+    background: linear-gradient(135deg, rgba(91,143,255,0.1), rgba(240,193,50,0.08));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; text-align: center;
+  }
+  .profile-box .avatar { width: 54px; height: 54px; font-size: 1.1rem; margin: 0 auto 10px; }
+  .profile-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+  .profile-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; }
+  .xp-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .xp-bar { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 3px; width: 68%; }
+  .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .p-stat { background: var(--surface2); border-radius: 8px; padding: 8px; text-align: center; }
+  .p-stat-num { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; }
+  .p-stat-label { font-size: 0.7rem; color: var(--muted); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .main { flex-direction: column; padding: 20px; }
+    .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
+    .sidebar-card { flex: 1; min-width: 200px; }
+    nav { padding: 14px 20px; }
+    .hero { padding: 50px 20px 40px; }
+    .stats-bar { gap: 24px; flex-wrap: wrap; }
+  }
+  @media (max-width: 600px) {
+    .groups-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .toolbar { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* TOOLTIP */
+  [data-tip] { position: relative; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 4px 10px; border-radius: 6px;
+    font-size: 0.75rem; white-space: nowrap; pointer-events: none;
+    z-index: 99;
+  }
+
+  /* FEATURED CARD */
+  .featured-card {
+    background: linear-gradient(135deg, rgba(91,143,255,0.12), rgba(240,193,50,0.08));
+    border: 1px solid rgba(91,143,255,0.3);
+  }
+  .featured-label {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(240,193,50,0.15); color: var(--accent);
+    padding: 2px 8px; border-radius: 100px; font-size: 0.7rem; font-weight: 600;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="bg-glow2"></div>
+
+<div class="app">
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="logo" onclick="scrollToTop()">
+      <div class="logo-icon">🐝</div>
+      Study<span>Hive</span>
+    </div>
+    <div id="nav-content">
+      <div class="nav-links" id="nav-guest">
+        <button class="nav-btn ghost" onclick="openLoginModal()">Log In</button>
+        <button class="nav-btn primary" onclick="openSignupModal()">Sign Up Free</button>
+      </div>
+      <div class="nav-user" id="nav-user" style="display:none;">
+        <button class="nav-btn ghost" onclick="openCreateModal()">+ Create Group</button>
+        <div class="avatar" id="user-avatar" onclick="toggleProfile()">AS</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO (shown when logged out) -->
+  <div class="hero" id="hero-section">
+    <div class="hero-badge">✨ 2,400+ active study groups</div>
+    <h1>Find your <em>study tribe</em>,<br>ace your subjects</h1>
+    <p>Create or join study groups with students who share your subjects. Chat, schedule sessions, and grow together.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="openSignupModal()">🚀 Get Started — It's Free</button>
+      <button class="btn btn-secondary" onclick="quickLogin()">👀 Browse as Guest</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" style="color:var(--accent);" id="stat-groups">148</div>
+      <div class="stat-label">Active Groups</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" style="color:var(--accent2);" id="stat-students">2.4k</div>
+      <div class="stat-label">Students</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" style="color:var(--accent4);" id="stat-sessions">89</div>
+      <div class="stat-label">Sessions Today</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" style="color:var(--accent3);">14</div>
+      <div class="stat-label">Subjects</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- PROFILE (logged in) -->
+      <div class="profile-box" id="sidebar-profile" style="display:none;">
+        <div class="avatar" id="sidebar-avatar" style="background:linear-gradient(135deg,#5b8fff,#f0c132)">AS</div>
+        <div class="profile-name" id="sidebar-name">Arsh S.</div>
+        <div class="profile-sub">Level 8 Studier · 🔥 12-day streak</div>
+        <div class="xp-row"><span>XP Progress</span><span>680 / 1000</span></div>
+        <div class="xp-bar"><div class="xp-fill"></div></div>
+        <div class="profile-stats">
+          <div class="p-stat"><div class="p-stat-num" id="p-joined">3</div><div class="p-stat-label">Joined</div></div>
+          <div class="p-stat"><div class="p-stat-num" id="p-sessions">7</div><div class="p-stat-label">Sessions</div></div>
+          <div class="p-stat"><div class="p-stat-num">A-</div><div class="p-stat-label">Avg Grade</div></div>
+          <div class="p-stat"><div class="p-stat-num">12</div><div class="p-stat-label">Day Streak</div></div>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">🔍 Search</div>
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="search-input" placeholder="Search groups, subjects…" oninput="filterGroups()">
+        </div>
+      </div>
+
+      <!-- SUBJECTS -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">📚 Subjects</div>
+        <div class="filter-chips" id="subject-filters">
+          <div class="chip active" data-subject="all" onclick="setSubjectFilter(this,'all')">All</div>
+          <div class="chip" data-subject="Mathematics" onclick="setSubjectFilter(this,'Mathematics')">📐 Math</div>
+          <div class="chip" data-subject="Computer Science" onclick="setSubjectFilter(this,'Computer Science')">💻 CS</div>
+          <div class="chip" data-subject="Physics" onclick="setSubjectFilter(this,'Physics')">⚡ Physics</div>
+          <div class="chip" data-subject="Chemistry" onclick="setSubjectFilter(this,'Chemistry')">🧪 Chemistry</div>
+          <div class="chip" data-subject="Biology" onclick="setSubjectFilter(this,'Biology')">🧬 Biology</div>
+          <div class="chip" data-subject="English" onclick="setSubjectFilter(this,'English')">✍️ English</div>
+          <div class="chip" data-subject="History" onclick="setSubjectFilter(this,'History')">🏛️ History</div>
+          <div class="chip" data-subject="Economics" onclick="setSubjectFilter(this,'Economics')">📈 Econ</div>
+        </div>
+      </div>
+
+      <!-- LEVEL FILTER -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">🎓 Level</div>
+        <div class="filter-chips">
+          <div class="chip active" data-level="all" onclick="setLevelFilter(this,'all')">All</div>
+          <div class="chip" data-level="High School" onclick="setLevelFilter(this,'High School')">HS</div>
+          <div class="chip" data-level="Undergraduate" onclick="setLevelFilter(this,'Undergraduate')">Undergrad</div>
+          <div class="chip" data-level="Graduate" onclick="setLevelFilter(this,'Graduate')">Grad</div>
+        </div>
+      </div>
+
+      <!-- ONLINE NOW -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">🟢 Active Now</div>
+        <div class="active-users" id="active-users-list"></div>
+      </div>
+
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="section-title">Study Groups</div>
+          <div class="count-badge" id="group-count">0 groups</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <select class="sort-select" id="sort-select" onchange="filterGroups()">
+            <option value="newest">Newest First</option>
+            <option value="popular">Most Popular</option>
+            <option value="open">Open Spots</option>
+            <option value="active">Most Active</option>
+          </select>
+          <div class="view-toggle">
+            <button class="view-btn active" id="grid-btn" onclick="setView('grid')" data-tip="Grid view">⊞</button>
+            <button class="view-btn" id="list-btn" onclick="setView('list')" data-tip="List view">≡</button>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openCreateModal()" id="create-btn-toolbar">+ Create</button>
+        </div>
+      </div>
+
+      <!-- GROUPS -->
+      <div class="groups-grid" id="groups-container"></div>
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-text">No groups match your filters.<br>Try adjusting your search or <strong>create a new group!</strong></div>
+        <br><button class="btn btn-primary" onclick="openCreateModal()">+ Create Group</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== MODALS ====== -->
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👋 Welcome back</div>
+      <button class="close-btn" onclick="closeModal('login-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-input" id="login-email" placeholder="you@university.edu">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="login-pass" placeholder="••••••••">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('login-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doLogin()">Log In →</button>
+    </div>
+    <p style="text-align:center;margin-top:16px;font-size:0.83rem;color:var(--muted)">Don't have an account? <a href="#" style="color:var(--accent2)" onclick="switchToSignup()">Sign up</a></p>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="signup-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🚀 Join StudyHive</div>
+      <button class="close-btn" onclick="closeModal('signup-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <input type="text" class="form-input" id="signup-fname" placeholder="Alex">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input type="text" class="form-input" id="signup-lname" placeholder="Smith">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">University Email</label>
+      <input type="email" class="form-input" id="signup-email" placeholder="you@university.edu">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="signup-pass" placeholder="Create a strong password">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Favourite Subjects</label>
+      <div class="form-tags" id="signup-subjects">
+        <div class="form-tag" onclick="toggleFormTag(this)">📐 Math</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">💻 CS</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">⚡ Physics</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">🧪 Chemistry</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">🧬 Biology</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">✍️ English</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">🏛️ History</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">📈 Econ</div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('signup-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doSignup()">Create Account →</button>
+    </div>
+    <p style="text-align:center;margin-top:16px;font-size:0.83rem;color:var(--muted)">Already have an account? <a href="#" style="color:var(--accent2)" onclick="switchToLogin()">Log in</a></p>
+  </div>
+</div>
+
+<!-- CREATE GROUP MODAL -->
+<div class="modal-overlay" id="create-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✨ Create Study Group</div>
+      <button class="close-btn" onclick="closeModal('create-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Group Name *</label>
+      <input type="text" class="form-input" id="new-name" placeholder="e.g. Calculus Warriors 🔥">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Subject *</label>
+        <select class="form-select" id="new-subject">
+          <option value="">Choose subject…</option>
+          <option>Mathematics</option>
+          <option>Computer Science</option>
+          <option>Physics</option>
+          <option>Chemistry</option>
+          <option>Biology</option>
+          <option>English</option>
+          <option>History</option>
+          <option>Economics</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Level *</label>
+        <select class="form-select" id="new-level">
+          <option value="">Choose level…</option>
+          <option>High School</option>
+          <option>Undergraduate</option>
+          <option>Graduate</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="new-desc" placeholder="What will your group focus on? What's your study style?"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Max Members</label>
+        <input type="number" class="form-input" id="new-max" value="8" min="2" max="50">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Meeting Style</label>
+        <select class="form-select" id="new-style">
+          <option>Online</option>
+          <option>In-Person</option>
+          <option>Hybrid</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags (pick up to 3)</label>
+      <div class="form-tags" id="create-tags">
+        <div class="form-tag" onclick="toggleFormTag(this)">Exam Prep</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">Weekly Sessions</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">Beginners OK</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">Advanced</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">Project Based</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">Casual</div>
+        <div class="form-tag" onclick="toggleFormTag(this)">Focused</div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('create-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createGroup()">🚀 Create Group</button>
+    </div>
+  </div>
+</div>
+
+<!-- GROUP DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <div>
+        <div id="detail-subject-tag" style="margin-bottom:6px;"></div>
+        <div class="modal-title" id="detail-title"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal('detail-modal')">✕</button>
+    </div>
+    <div class="detail-tabs">
+      <button class="detail-tab active" onclick="switchTab(this,'overview')">Overview</button>
+      <button class="detail-tab" onclick="switchTab(this,'chat')">💬 Chat</button>
+      <button class="detail-tab" onclick="switchTab(this,'members')">👥 Members</button>
+      <button class="detail-tab" onclick="switchTab(this,'schedule')">📅 Schedule</button>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div class="tab-content active" id="tab-overview">
+      <p id="detail-desc" style="color:var(--muted);font-size:0.9rem;line-height:1.7;margin-bottom:18px;"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+        <div style="background:var(--surface2);padding:14px;border-radius:var(--radius-sm);">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">📚 Subject</div>
+          <div id="detail-subj" style="font-weight:600;font-size:0.9rem;"></div>
+        </div>
+        <div style="background:var(--surface2);padding:14px;border-radius:var(--radius-sm);">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">🎓 Level</div>
+          <div id="detail-level" style="font-weight:600;font-size:0.9rem;"></div>
+        </div>
+        <div style="background:var(--surface2);padding:14px;border-radius:var(--radius-sm);">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">📍 Meeting</div>
+          <div id="detail-style" style="font-weight:600;font-size:0.9rem;"></div>
+        </div>
+        <div style="background:var(--surface2);padding:14px;border-radius:var(--radius-sm);">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">👥 Members</div>
+          <div id="detail-members-count" style="font-weight:600;font-size:0.9rem;"></div>
+        </div>
+      </div>
+      <div id="detail-tags-wrap" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-accent" id="detail-join-btn" onclick="joinFromDetail()">Join Group</button>
+        <button class="btn btn-secondary" onclick="closeModal('detail-modal')">Close</button>
+      </div>
+    </div>
+
+    <!-- CHAT TAB -->
+    <div class="tab-content" id="tab-chat">
+      <div class="chat-box" id="detail-chat-box"></div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chat-msg-input" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChatMessage()">
+        <button class="chat-send" onclick="sendChatMessage()">Send →</button>
+      </div>
+    </div>
+
+    <!-- MEMBERS TAB -->
+    <div class="tab-content" id="tab-members">
+      <div class="members-list" id="detail-members-list"></div>
+    </div>
+
+    <!-- SCHEDULE TAB -->
+    <div class="tab-content" id="tab-schedule">
+      <div class="schedule-list" id="detail-schedule-list"></div>
+      <br>
+      <button class="btn btn-secondary btn-sm" onclick="addScheduleSession()">+ Add Session</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <div class="notif-icon" id="notif-icon">✅</div>
+  <div class="notif-text"><strong id="notif-title">Done!</strong><span id="notif-msg"></span></div>
+</div>
+
+<script>
+// ========== STATE ==========
+let currentUser = null;
+let groups = [];
+let currentFilter = { subject: 'all', level: 'all', search: '' };
+let currentView = 'grid';
+let openGroupId = null;
+
+const SUBJECT_CONFIG = {
+  'Mathematics':      { color: '#f0c132', emoji: '📐' },
+  'Computer Science': { color: '#5b8fff', emoji: '💻' },
+  'Physics':          { color: '#ff6b6b', emoji: '⚡' },
+  'Chemistry':        { color: '#ff9f43', emoji: '🧪' },
+  'Biology':          { color: '#6bf069', emoji: '🧬' },
+  'English':          { color: '#fd79a8', emoji: '✍️' },
+  'History':          { color: '#b06ff0', emoji: '🏛️' },
+  'Economics':        { color: '#4ecdc4', emoji: '📈' },
+};
+
+const SAMPLE_MSGS = [
+  { user: 'Maya L.', text: 'Anyone up for a session this weekend?', initials: 'ML', color: '#5b8fff' },
+  { user: 'Raj K.',  text: 'I have the lecture notes shared in the folder!', initials: 'RK', color: '#f0c132' },
+  { user: 'Sam T.',  text: 'Chapter 7 practice problems are brutal 😅', initials: 'ST', color: '#4ecdc4' },
+];
+
+const ACTIVE_USERS = [
+  { name: 'Maya L.', subject: 'Math', initials: 'ML', color: '#5b8fff' },
+  { name: 'Dev P.',  subject: 'CS', initials: 'DP', color: '#f0c132' },
+  { name: 'Sara J.', subject: 'Bio', initials: 'SJ', color: '#4ecdc4' },
+  { name: 'Tom R.',  subject: 'Phys', initials: 'TR', color: '#ff6b6b' },
+  { name: 'Lisa W.', subject: 'Hist', initials: 'LW', color: '#b06ff0' },
+];
+
+// ========== INIT DATA ==========
+function initGroups() {
+  groups = [
+    {
+      id: 1, name: 'Calculus Warriors', subject: 'Mathematics', level: 'Undergraduate',
+      desc: 'Tackling integrals, derivatives, and limits together. We meet twice a week and share practice problems before every exam.',
+      maxMembers: 10, members: ['Maya L.', 'Dev P.', 'Sara J.', 'Tom R.', 'Lisa W.', 'Chris B.'],
+      style: 'Online', tags: ['Exam Prep', 'Weekly Sessions', 'Focused'],
+      host: 'Maya L.', createdAt: Date.now() - 86400000 * 3, featured: true,
+      messages: [...SAMPLE_MSGS],
+      schedule: [
+        { day: '28', month: 'Apr', title: 'Integration Practice', time: 'Mon · 7:00 PM' },
+        { day: '02', month: 'May', title: 'Exam Review Session', time: 'Fri · 6:00 PM' },
+      ]
+    },
+    {
+      id: 2, name: 'CS Algorithms Club', subject: 'Computer Science', level: 'Undergraduate',
+      desc: 'Deep dives into sorting, trees, graphs, and dynamic programming. Perfect for technical interview prep and coursework.',
+      maxMembers: 12, members: ['Kevin H.', 'Priya S.', 'Jake N.'],
+      style: 'Hybrid', tags: ['Advanced', 'Project Based'],
+      host: 'Kevin H.', createdAt: Date.now() - 86400000 * 1,
+      messages: [
+        { user: 'Kevin H.', text: 'Let\'s tackle LeetCode medium problems tonight!', initials: 'KH', color: '#5b8fff' },
+      ],
+      schedule: [
+        { day: '27', month: 'Apr', title: 'Graph Algorithms', time: 'Sun · 3:00 PM' },
+      ]
+    },
+    {
+      id: 3, name: 'Physics Force Fields', subject: 'Physics', level: 'High School',
+      desc: 'From Newton\'s laws to quantum mechanics, we make physics fun and accessible. Beginners are very welcome!',
+      maxMembers: 8, members: ['Anna K.', 'Liam O.', 'Zoe P.', 'Marco F.', 'Iris T.', 'Ben C.', 'Faye M.', 'Noah S.'],
+      style: 'Online', tags: ['Beginners OK', 'Casual'],
+      host: 'Anna K.', createdAt: Date.now() - 86400000 * 5,
+      messages: [
+        { user: 'Anna K.', text: 'Great session last week everyone 🎉', initials: 'AK', color: '#ff6b6b' },
+      ],
+      schedule: []
+    },
+    {
+      id: 4, name: 'Organic Chemistry Survivors', subject: 'Chemistry', level: 'Undergraduate',
+      desc: 'OChem is hard — but together we can do it. Weekly problem sets and reaction mechanism reviews.',
+      maxMembers: 6, members: ['Diana R.', 'Ethan M.'],
+      style: 'In-Person', tags: ['Exam Prep', 'Weekly Sessions'],
+      host: 'Diana R.', createdAt: Date.now() - 86400000 * 2,
+      messages: [],
+      schedule: [
+        { day: '30', month: 'Apr', title: 'Reaction Mechanisms Review', time: 'Wed · 4:00 PM' },
+      ]
+    },
+    {
+      id: 5, name: 'Lit & Writing Circle', subject: 'English', level: 'High School',
+      desc: 'Essay writing, literary analysis, Shakespeare, poetry. We review each other\'s work and share feedback.',
+      maxMembers: 8, members: ['Sophie T.', 'James W.', 'Olivia B.', 'Henry L.'],
+      style: 'Online', tags: ['Casual', 'Beginners OK'],
+      host: 'Sophie T.', createdAt: Date.now() - 86400000 * 7,
+      messages: [],
+      schedule: []
+    },
+    {
+      id: 6, name: 'Macro & Micro Econ Squad', subject: 'Economics', level: 'Undergraduate',
+      desc: 'Supply/demand, market structures, monetary policy — we cover it all with real-world examples and case studies.',
+      maxMembers: 10, members: ['Ryan P.', 'Nina V.', 'Carlos G.', 'Aisha M.'],
+      style: 'Hybrid', tags: ['Project Based', 'Weekly Sessions'],
+      host: 'Ryan P.', createdAt: Date.now() - 86400000 * 4,
+      messages: [],
+      schedule: [
+        { day: '29', month: 'Apr', title: 'GDP Analysis Workshop', time: 'Tue · 5:30 PM' },
+      ]
+    },
+    {
+      id: 7, name: 'Genetics & Genomics Lab', subject: 'Biology', level: 'Graduate',
+      desc: 'Advanced molecular biology, CRISPR research, and genome sequencing discussion. Graduate students welcome.',
+      maxMembers: 6, members: ['Prof. Lee (Host)', 'Rachel J.', 'Mark S.'],
+      style: 'In-Person', tags: ['Advanced', 'Focused'],
+      host: 'Rachel J.', createdAt: Date.now() - 86400000 * 10,
+      messages: [],
+      schedule: []
+    },
+    {
+      id: 8, name: 'World History Explorers', subject: 'History', level: 'High School',
+      desc: 'Ancient civilizations to modern geopolitics. We debate, discuss, and connect past events to today\'s world.',
+      maxMembers: 12, members: ['Emma C.', 'Finn O.', 'Lily N.', 'Hassan A.', 'Camille D.'],
+      style: 'Online', tags: ['Casual', 'Beginners OK'],
+      host: 'Emma C.', createdAt: Date.now() - 86400000 * 6,
+      messages: [],
+      schedule: []
+    },
+  ];
+}
+
+// ========== RENDER ==========
+function renderGroups() {
+  const container = document.getElementById('groups-container');
+  const empty = document.getElementById('empty-state');
+  const sort = document.getElementById('sort-select').value;
+
+  let filtered = groups.filter(g => {
+    const matchSubject = currentFilter.subject === 'all' || g.subject === currentFilter.subject;
+    const matchLevel = currentFilter.level === 'all' || g.level === currentFilter.level;
+    const matchSearch = !currentFilter.search || g.name.toLowerCase().includes(currentFilter.search) || g.subject.toLowerCase().includes(currentFilter.search) || g.desc.toLowerCase().includes(currentFilter.search);
+    return matchSubject && matchLevel && matchSearch;
+  });
+
+  if (sort === 'popular') filtered.sort((a,b) => b.members.length - a.members.length);
+  else if (sort === 'open') filtered.sort((a,b) => (a.maxMembers - a.members.length) - (b.maxMembers - b.members.length));
+  else if (sort === 'active') filtered.sort((a,b) => b.messages.length - a.messages.length);
+  else filtered.sort((a,b) => b.createdAt - a.createdAt);
+
+  document.getElementById('group-count').textContent = `${filtered.length} group${filtered.length !== 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) { container.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  container.className = 'groups-grid' + (currentView === 'list' ? ' list-view' : '');
+  container.innerHTML = filtered.map((g, i) => renderCard(g, i)).join('');
+}
+
+function renderCard(g, i) {
+  const cfg = SUBJECT_CONFIG[g.subject] || { color: '#5b8fff', emoji: '📚' };
+  const isFull = g.members.length >= g.maxMembers;
+  const isJoined = currentUser && g.members.includes(currentUser.name);
+  const pct = Math.round((g.members.length / g.maxMembers) * 100);
+  const avatarColors = ['#5b8fff','#f0c132','#4ecdc4','#ff6b6b','#b06ff0'];
+  const avatars = g.members.slice(0,4).map((m,idx) => `<div class="avatar" style="background:${avatarColors[idx%5]}">${m.charAt(0)}</div>`).join('');
+  const extra = g.members.length > 4 ? `<div class="member-count">+${g.members.length - 4}</div>` : `<div class="member-count">${g.members.length} / ${g.maxMembers}</div>`;
+  const tagHtml = g.tags.slice(0,2).map(t => `<span style="background:rgba(255,255,255,0.06);border:1px solid ${cfg.color}33;color:${cfg.color};padding:2px 8px;border-radius:100px;font-size:0.7rem;">${t}</span>`).join('');
+
+  let actionBtn = '';
+  if (!currentUser) {
+    actionBtn = `<button class="join-btn" style="background:${cfg.color}" onclick="event.stopPropagation();requireLogin()">Join</button>`;
+  } else if (isJoined) {
+    actionBtn = `<button class="join-btn joined" onclick="event.stopPropagation();leaveGroup(${g.id})">✓ Joined</button>`;
+  } else if (isFull) {
+    actionBtn = `<div class="full-badge">Full</div>`;
+  } else {
+    actionBtn = `<button class="join-btn" style="background:${cfg.color};color:#000;" onclick="event.stopPropagation();joinGroup(${g.id})">Join →</button>`;
+  }
+
+  return `
+    <div class="group-card ${g.featured ? 'featured-card' : ''}" style="--card-color:${cfg.color};animation-delay:${i*0.04}s" onclick="openDetail(${g.id})">
+      <div class="card-header">
+        <div>
+          ${g.featured ? '<div class="featured-label">⭐ Featured</div>' : ''}
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="subject-emoji">${cfg.emoji}</span>
+            <span class="card-subject">${g.name}</span>
+          </div>
+        </div>
+        <span class="card-tag" style="background:${cfg.color}22;color:${cfg.color};border:1px solid ${cfg.color}44;">${g.subject}</span>
+      </div>
+      <p class="card-desc">${g.desc.slice(0,110)}${g.desc.length>110?'…':''}</p>
+      <div class="card-meta">
+        <span class="meta-item">🎓 ${g.level}</span>
+        <span class="meta-item">📍 ${g.style}</span>
+        <span class="meta-item">💬 ${g.messages.length} msgs</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">${tagHtml}</div>
+      <div class="progress-bar" style="margin-bottom:14px;"><div class="progress-fill" style="width:${pct}%;background:${cfg.color}"></div></div>
+      <div class="card-footer">
+        <div style="display:flex;align-items:center;">
+          <div class="member-avatars">${avatars}</div>${extra}
+        </div>
+        ${actionBtn}
+      </div>
+    </div>`;
+}
+
+function renderActiveUsers() {
+  const list = document.getElementById('active-users-list');
+  list.innerHTML = ACTIVE_USERS.map(u => `
+    <div class="user-row">
+      <div class="online-dot"></div>
+      <div class="avatar" style="background:${u.color};width:28px;height:28px;font-size:0.7rem;">${u.initials}</div>
+      <div class="name">${u.name}</div>
+      <div class="subject-tag">${u.subject}</div>
+    </div>`).join('');
+}
+
+// ========== FILTERS ==========
+function filterGroups() {
+  currentFilter.search = document.getElementById('search-input').value.toLowerCase();
+  renderGroups();
+}
+
+function setSubjectFilter(el, val) {
+  document.querySelectorAll('#subject-filters .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter.subject = val;
+  renderGroups();
+}
+
+function setLevelFilter(el, val) {
+  document.querySelectorAll('[data-level]').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter.level = val;
+  renderGroups();
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('grid-btn').classList.toggle('active', v === 'grid');
+  document.getElementById('list-btn').classList.toggle('active', v === 'list');
+  renderGroups();
+}
+
+// ========== AUTH ==========
+function openLoginModal() { openModal('login-modal'); }
+function openSignupModal() { openModal('signup-modal'); }
+function switchToSignup() { closeModal('login-modal'); setTimeout(() => openModal('signup-modal'), 200); }
+function switchToLogin() { closeModal('signup-modal'); setTimeout(() => openModal('login-modal'), 200); }
+
+function quickLogin() {
+  currentUser = { name: 'Arsh S.', initials: 'AS', email: 'arsh@uni.edu' };
+  activateUserUI();
+  notify('👋', 'Browsing as guest', 'Welcome to StudyHive!');
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) { notify('⚠️', 'Required', 'Please enter your email'); return; }
+  const name = email.split('@')[0].replace(/\./g,' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  currentUser = { name, initials: name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase(), email };
+  closeModal('login-modal');
+  activateUserUI();
+  notify('✅', 'Logged in!', `Welcome back, ${currentUser.name}!`);
+}
+
+function doSignup() {
+  const fn = document.getElementById('signup-fname').value.trim();
+  const ln = document.getElementById('signup-lname').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  if (!fn || !email) { notify('⚠️', 'Required fields', 'Fill in at least first name and email'); return; }
+  currentUser = { name: `${fn} ${ln}`.trim(), initials: (fn[0]+(ln[0]||'')).toUpperCase(), email };
+  closeModal('signup-modal');
+  activateUserUI();
+  notify('🎉', 'Welcome to StudyHive!', `Account created for ${currentUser.name}`);
+}
+
+function activateUserUI() {
+  document.getElementById('nav-guest').style.display = 'none';
+  document.getElementById('nav-user').style.display = 'flex';
+  document.getElementById('user-avatar').textContent = currentUser.initials;
+  document.getElementById('hero-section').style.display = 'none';
+  document.getElementById('sidebar-profile').style.display = 'block';
+  document.getElementById('sidebar-name').textContent = currentUser.name;
+  document.getElementById('sidebar-avatar').textContent = currentUser.initials;
+  renderGroups();
+}
+
+function requireLogin() {
+  notify('🔒', 'Login required', 'Sign up or log in to join groups!');
+  setTimeout(() => openModal('signup-modal'), 800);
+}
+
+// ========== CREATE GROUP ==========
+function openCreateModal() {
+  if (!currentUser) { requireLogin(); return; }
+  openModal('create-modal');
+}
+
+function createGroup() {
+  const name = document.getElementById('new-name').value.trim();
+  const subject = document.getElementById('new-subject').value;
+  const level = document.getElementById('new-level').value;
+  const desc = document.getElementById('new-desc').value.trim();
+  const maxMembers = parseInt(document.getElementById('new-max').value) || 8;
+  const style = document.getElementById('new-style').value;
+  const tags = [...document.querySelectorAll('#create-tags .form-tag.selected')].map(t => t.textContent);
+
+  if (!name || !subject || !level) { notify('⚠️', 'Missing fields', 'Name, subject and level are required'); return; }
+
+  const g = {
+    id: Date.now(), name, subject, level,
+    desc: desc || `A study group focused on ${subject}. Join us!`,
+    maxMembers, members: [currentUser.name], style,
+    tags: tags.length ? tags : ['Casual'],
+    host: currentUser.name, createdAt: Date.now(),
+    messages: [], schedule: [], featured: false
+  };
+  groups.unshift(g);
+  closeModal('create-modal');
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-subject').value = '';
+  document.getElementById('new-level').value = '';
+  document.getElementById('new-desc').value = '';
+  document.querySelectorAll('#create-tags .form-tag').forEach(t => t.classList.remove('selected'));
+  renderGroups();
+  updateProfileStats();
+  notify('🎉', 'Group created!', `"${name}" is now live!`);
+}
+
+// ========== JOIN / LEAVE ==========
+function joinGroup(id) {
+  if (!currentUser) { requireLogin(); return; }
+  const g = groups.find(x => x.id === id);
+  if (!g || g.members.includes(currentUser.name) || g.members.length >= g.maxMembers) return;
+  g.members.push(currentUser.name);
+  renderGroups();
+  updateProfileStats();
+  notify('✅', `Joined "${g.name}"!`, 'Check the group chat to introduce yourself.');
+}
+
+function leaveGroup(id) {
+  const g = groups.find(x => x.id === id);
+  if (!g) return;
+  g.members = g.members.filter(m => m !== currentUser.name);
+  renderGroups();
+  updateProfileStats();
+  if (openGroupId === id) closeModal('detail-modal');
+  notify('👋', `Left "${g.name}"`, 'You can always rejoin later.');
+}
+
+function joinFromDetail() {
+  joinGroup(openGroupId);
+  closeModal('detail-modal');
+}
+
+// ========== DETAIL MODAL ==========
+function openDetail(id) {
+  const g = groups.find(x => x.id === id);
+  if (!g) return;
+  openGroupId = id;
+  const cfg = SUBJECT_CONFIG[g.subject] || { color: '#5b8fff', emoji: '📚' };
+  const isJoined = currentUser && g.members.includes(currentUser.name);
+  const isFull = g.members.length >= g.maxMembers;
+
+  document.getElementById('detail-title').textContent = g.name;
+  document.getElementById('detail-subject-tag').innerHTML = `<span style="background:${cfg.color}22;color:${cfg.color};border:1px solid ${cfg.color}44;padding:3px 10px;border-radius:100px;font-size:0.75rem;">${cfg.emoji} ${g.subject}</span>`;
+  document.getElementById('detail-desc').textContent = g.desc;
+  document.getElementById('detail-subj').textContent = g.subject;
+  document.getElementById('detail-level').textContent = g.level;
+  document.getElementById('detail-style').textContent = g.style;
+  document.getElementById('detail-members-count').textContent = `${g.members.length} / ${g.maxMembers}`;
+
+  const tagsWrap = document.getElementById('detail-tags-wrap');
+  tagsWrap.innerHTML = g.tags.map(t => `<span style="background:${cfg.color}15;border:1px solid ${cfg.color}33;color:${cfg.color};padding:4px 12px;border-radius:100px;font-size:0.78rem;">${t}</span>`).join('');
+
+  const joinBtn = document.getElementById('detail-join-btn');
+  if (!currentUser) { joinBtn.textContent = '🔒 Login to Join'; joinBtn.onclick = requireLogin; }
+  else if (isJoined) { joinBtn.textContent = '✓ Already Joined'; joinBtn.className = 'btn btn-secondary'; joinBtn.onclick = () => leaveGroup(id); joinBtn.textContent = '👋 Leave Group'; }
+  else if (isFull) { joinBtn.textContent = '🔴 Group Full'; joinBtn.disabled = true; }
+  else { joinBtn.textContent = '🚀 Join Group'; joinBtn.className = 'btn btn-accent'; joinBtn.disabled = false; joinBtn.onclick = joinFromDetail; }
+
+  renderChatMessages(g);
+  renderMembersList(g);
+  renderSchedule(g);
+
+  // Reset to overview tab
+  document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelector('.detail-tab').classList.add('active');
+  document.getElementById('tab-overview').classList.add('active');
+
+  openModal('detail-modal');
+}
+
+function renderChatMessages(g) {
+  const box = document.getElementById('detail-chat-box');
+  if (!g.messages.length) { box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:0.85rem;padding:20px;">No messages yet. Be the first! 👋</div>'; return; }
+  box.innerHTML = g.messages.map(m => {
+    const mine = currentUser && m.user === currentUser.name;
+    return `<div class="chat-message ${mine ? 'mine' : ''}">
+      <div class="msg-avatar" style="background:${m.color||'#5b8fff'}">${m.initials}</div>
+      <div class="msg-body">
+        <div class="msg-name">${m.user}</div>
+        <div class="msg-text">${m.text}</div>
+      </div>
+    </div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendChatMessage() {
+  if (!currentUser) { notify('🔒','Login required','Sign in to chat!'); return; }
+  const input = document.getElementById('chat-msg-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const g = groups.find(x => x.id === openGroupId);
+  if (!g) return;
+  g.messages.push({ user: currentUser.name, text, initials: currentUser.initials, color: '#5b8fff' });
+  input.value = '';
+  renderChatMessages(g);
+}
+
+function renderMembersList(g) {
+  const list = document.getElementById('detail-members-list');
+  const colors = ['#5b8fff','#f0c132','#4ecdc4','#ff6b6b','#b06ff0','#fd79a8'];
+  list.innerHTML = g.members.map((m, i) => {
+    const isHost = m === g.host;
+    return `<div class="member-row">
+      <div class="avatar" style="background:${colors[i%colors.length]};width:36px;height:36px;font-size:0.8rem;">${m.charAt(0)}</div>
+      <div class="member-info">
+        <div class="member-name">${m}</div>
+        <div class="member-role">${isHost ? 'Group Host' : 'Member'}</div>
+      </div>
+      <span class="role-badge ${isHost ? 'role-host' : 'role-member'}">${isHost ? '👑 Host' : '👤 Member'}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderSchedule(g) {
+  const list = document.getElementById('detail-schedule-list');
+  if (!g.schedule.length) { list.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:20px;">No sessions scheduled yet.</div>'; return; }
+  list.innerHTML = g.schedule.map(s => `
+    <div class="session-item">
+      <div class="session-date">
+        <div class="session-day">${s.day}</div>
+        <div class="session-mon">${s.month}</div>
+      </div>
+      <div class="session-info">
+        <div class="session-title">${s.title}</div>
+        <div class="session-time">⏰ ${s.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+function addScheduleSession() {
+  if (!currentUser) return;
+  const g = groups.find(x => x.id === openGroupId);
+  if (!g) return;
+  const title = prompt('Session title?');
+  if (!title) return;
+  const d = new Date(); d.setDate(d.getDate() + Math.floor(Math.random()*14)+1);
+  g.schedule.push({ day: String(d.getDate()).padStart(2,'0'), month: d.toLocaleString('default',{month:'short'}), title, time: 'TBD' });
+  renderSchedule(g);
+  notify('📅','Session added!', title);
+}
+
+function switchTab(btn, tab) {
+  document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'chat') {
+    const g = groups.find(x => x.id === openGroupId);
+    if (g) renderChatMessages(g);
+  }
+}
+
+// ========== HELPERS ==========
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+function toggleFormTag(el) { el.classList.toggle('selected'); }
+
+let notifTimer;
+function notify(icon, title, msg) {
+  const n = document.getElementById('notif');
+  document.getElementById('notif-icon').textContent = icon;
+  document.getElementById('notif-title').textContent = title;
+  document.getElementById('notif-msg').textContent = ' ' + msg;
+  n.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => n.classList.remove('show'), 3500);
+}
+
+function updateProfileStats() {
+  if (!currentUser) return;
+  const joined = groups.filter(g => g.members.includes(currentUser.name)).length;
+  document.getElementById('p-joined').textContent = joined;
+}
+
+function scrollToTop() { window.scrollTo({top:0,behavior:'smooth'}); }
+
+// Live stat counter animation
+function animateCounter(el, target) {
+  let current = 0; const step = Math.ceil(target / 40);
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current >= 1000 ? (current/1000).toFixed(1)+'k' : current;
+    if (current >= target) clearInterval(timer);
+  }, 30);
+}
+
+// ========== BOOT ==========
+initGroups();
+renderGroups();
+renderActiveUsers();
+setTimeout(() => { animateCounter(document.getElementById('stat-groups'), 148); }, 300);
+setTimeout(() => { document.getElementById('stat-students').textContent = '2.4k'; }, 300);
+setTimeout(() => { animateCounter(document.getElementById('stat-sessions'), 89); }, 500);
+
+// Simulate live activity
+setInterval(() => {
+  const stat = document.getElementById('stat-sessions');
+  const v = parseInt(stat.textContent) + 1;
+  stat.textContent = v;
+}, 12000);
+</script>
+</body>
+</html>
